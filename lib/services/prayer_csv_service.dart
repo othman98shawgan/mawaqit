@@ -105,13 +105,14 @@ class PrayerCsvService {
 
   /// Generates a 366-day CSV template matching `Date,Fajr,Shuruq,Duhr,Asr,Maghrib,Isha`
   /// pre-filled with Al-Quds prayer times as a ready-to-edit example.
+  /// Dates are formatted as `="MM.DD"` so Excel/Sheets preserve leading and trailing zeros.
   static String generateTemplateCsv() {
     final buffer = StringBuffer();
     buffer.write('Date,Fajr,Shuruq,Duhr,Asr,Maghrib,Isha\r\n');
     for (final entry in cachedPrayersList) {
       final model = PrayersModel.fromJson(Map<String, dynamic>.from(entry as Map));
       buffer.write(
-        '${model.date},${model.fajr},${model.shuruq},${model.duhr},${model.asr},${model.maghrib},${model.isha}\r\n',
+        '="${model.date}",${model.fajr},${model.shuruq},${model.duhr},${model.asr},${model.maghrib},${model.isha}\r\n',
       );
     }
     return buffer.toString();
@@ -185,18 +186,36 @@ class PrayerCsvService {
 
     final parsedByDate = <String, PrayersModel>{};
 
+    // Detect if the file uses zero-padded dot days (e.g. 10.01..10.09), which means
+    // single-digit dot days like 10.1, 10.2, 10.3 were truncated by Excel from 10.10, 10.20, 10.30.
+    bool hasZeroPaddedDotDays = false;
+    final rowCells = <({int lineNumber, List<String> cells})>[];
     for (int i = 1; i < lines.length; i++) {
       final line = lines[i];
       final cells = _splitCsvLine(line.text, delimiter);
+      rowCells.add((lineNumber: line.lineNumber, cells: cells));
+      if (dateIdx < cells.length) {
+        final cleanedDate = _stripExcelDateWrapper(cells[dateIdx]);
+        if (RegExp(r'^\d{1,2}\.0[1-9]$').hasMatch(cleanedDate)) {
+          hasZeroPaddedDotDays = true;
+        }
+      }
+    }
+
+    for (final row in rowCells) {
+      final cells = row.cells;
       String cellAt(int idx) => idx < cells.length ? cells[idx].trim() : '';
 
       final rawDate = cellAt(dateIdx);
-      final normalizedDate = _parseDateKey(rawDate);
+      final normalizedDate = _parseDateKey(
+        rawDate,
+        treatSingleDigitDotAsTens: hasZeroPaddedDotDays,
+      );
       if (normalizedDate == null) {
         return PrayerCsvParseResult.failure(
           PrayerCsvError(
             type: PrayerCsvErrorType.invalidDate,
-            rowNumber: line.lineNumber,
+            rowNumber: row.lineNumber,
             detail: rawDate,
           ),
         );
@@ -206,7 +225,7 @@ class PrayerCsvService {
         return PrayerCsvParseResult.failure(
           PrayerCsvError(
             type: PrayerCsvErrorType.duplicateDate,
-            rowNumber: line.lineNumber,
+            rowNumber: row.lineNumber,
             detail: normalizedDate,
           ),
         );
@@ -231,7 +250,7 @@ class PrayerCsvService {
         return PrayerCsvParseResult.failure(
           PrayerCsvError(
             type: PrayerCsvErrorType.incompleteRow,
-            rowNumber: line.lineNumber,
+            rowNumber: row.lineNumber,
             detail: normalizedDate,
           ),
         );
@@ -245,7 +264,7 @@ class PrayerCsvService {
           return PrayerCsvParseResult.failure(
             PrayerCsvError(
               type: PrayerCsvErrorType.invalidTime,
-              rowNumber: line.lineNumber,
+              rowNumber: row.lineNumber,
               detail: rawTime,
             ),
           );
@@ -259,7 +278,7 @@ class PrayerCsvService {
           return PrayerCsvParseResult.failure(
             PrayerCsvError(
               type: PrayerCsvErrorType.invalidOrder,
-              rowNumber: line.lineNumber,
+              rowNumber: row.lineNumber,
               detail: normalizedDate,
             ),
           );
@@ -345,18 +364,40 @@ class PrayerCsvService {
     return result;
   }
 
-  static String? _parseDateKey(String raw) {
-    final trimmed = raw.trim();
+  static String _stripExcelDateWrapper(String raw) {
+    var trimmed = raw.trim();
+    if (trimmed.startsWith('=')) {
+      trimmed = trimmed.substring(1).trim();
+    }
+    if (trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length >= 2) {
+      trimmed = trimmed.substring(1, trimmed.length - 1).trim();
+    }
+    return trimmed;
+  }
+
+  static String? _parseDateKey(String raw, {bool treatSingleDigitDotAsTens = false}) {
+    final trimmed = _stripExcelDateWrapper(raw);
     if (trimmed.isEmpty) return null;
 
-    final match = RegExp(r'^(\d{1,2})[./-](\d{1,2})$').firstMatch(trimmed);
+    final match = RegExp(r'^(\d{1,2})([./-])(\d{1,2})$').firstMatch(trimmed);
     if (match == null) return null;
 
     final month = int.tryParse(match.group(1)!);
-    final day = int.tryParse(match.group(2)!);
+    final separator = match.group(2)!;
+    final rawDay = match.group(3)!;
+    var day = int.tryParse(rawDay);
     if (month == null || day == null) return null;
     if (month < 1 || month > 12) return null;
-    if (day < 1 || day > _daysInMonthLeap[month - 1]) return null;
+
+    final maxDays = _daysInMonthLeap[month - 1];
+    if (separator == '.' &&
+        rawDay.length == 1 &&
+        treatSingleDigitDotAsTens &&
+        day * 10 <= maxDays) {
+      day = day * 10;
+    }
+
+    if (day < 1 || day > maxDays) return null;
 
     return '${month.toString().padLeft(2, '0')}.${day.toString().padLeft(2, '0')}';
   }
