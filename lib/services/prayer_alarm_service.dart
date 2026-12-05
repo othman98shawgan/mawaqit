@@ -382,17 +382,11 @@ class PrayerAlarmService {
     final enabledPrayers = alarmSettingsMap.entries.where((e) => e.value.isEnabled).map((e) => e.key).toSet();
 
     if (enabledPrayers.isEmpty) {
-      for (final prayer in _alarmIds.keys) {
-        await cancelAlarm(prayer);
-      }
+      await cancelAllAlarms();
       return;
     }
 
-    for (final prayer in _alarmIds.keys) {
-      if (!enabledPrayers.contains(prayer)) {
-        await cancelAlarm(prayer);
-      }
-    }
+    await cancelAllAlarms();
 
     List prayersData = prayerList ?? [];
     if (prayersData.isEmpty) {
