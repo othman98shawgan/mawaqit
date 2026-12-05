@@ -977,4 +977,139 @@ class AppLocalizationsEn extends AppLocalizations {
   String alertNotifiesAt(String time) {
     return 'Notifies at $time';
   }
+
+  @override
+  String get noPrayerTimesForDate => 'No prayer times available for this date';
+
+  @override
+  String get customPrayerTimesTitle => 'Custom Prayer Times';
+
+  @override
+  String get customPrayerTimesSubtitle => 'Import CSV or download template';
+
+  @override
+  String get downloadTemplateButton => 'Download CSV Template';
+
+  @override
+  String get downloadTemplateDesc =>
+      'Save a 366-day CSV file (Date,Fajr,Shuruq,Duhr,Asr,Maghrib,Isha), edit it for your location, then import it below.';
+
+  @override
+  String get templateSavedSuccess => 'Template saved successfully';
+
+  @override
+  String get importCsvButton => 'Import CSV File';
+
+  @override
+  String get savedPlacesSection => 'Imported Places';
+
+  @override
+  String get noCustomPlacesYet => 'No custom places imported yet.';
+
+  @override
+  String get placeNameLabel => 'Place Name';
+
+  @override
+  String get placeNameRequired => 'Please enter a place name';
+
+  @override
+  String get csvDstModeTitle => 'Daylight Saving Time (DST) in CSV';
+
+  @override
+  String get csvDstIncludesDst => 'Includes DST (use times as-is)';
+
+  @override
+  String get csvDstWinterOnly => 'All in Winter Time (apply app DST)';
+
+  @override
+  String get csvDstIncludesDstShort => 'Includes DST';
+
+  @override
+  String get csvDstWinterOnlyShort => 'Winter Time (+app DST)';
+
+  @override
+  String get missingDatesAlertTitle => 'Missing Dates Detected';
+
+  @override
+  String missingDatesAlertBody(int missing, int populated) {
+    return '$missing of 366 dates have no prayer times ($populated loaded). Missing dates will remain empty with no prayer times or notifications.';
+  }
+
+  @override
+  String missingDaysBadge(int count) {
+    return '$count missing days';
+  }
+
+  @override
+  String previewSampleDate(String date) {
+    return 'Preview ($date)';
+  }
+
+  @override
+  String get saveAndActivateButton => 'Save & Activate';
+
+  @override
+  String get saveChangesButton => 'Save Changes';
+
+  @override
+  String get editPlaceTitle => 'Edit Place';
+
+  @override
+  String get deletePlaceTitle => 'Delete Place';
+
+  @override
+  String deletePlaceConfirm(String name) {
+    return 'Delete \"$name\"? If active, the app will switch back to Al-Quds.';
+  }
+
+  @override
+  String placeActivatedSuccess(String name) {
+    return '\"$name\" is now active';
+  }
+
+  @override
+  String get csvImportErrorTitle => 'Invalid CSV File';
+
+  @override
+  String get csvErrorFileTooLarge => 'File is too large (max 2 MB).';
+
+  @override
+  String get csvErrorUnreadable => 'Could not read file as UTF-8 text.';
+
+  @override
+  String get csvErrorEmpty => 'The selected CSV file is empty.';
+
+  @override
+  String csvErrorMissingColumns(String columns) {
+    return 'Missing required columns: $columns';
+  }
+
+  @override
+  String csvErrorInvalidDate(int row, String value) {
+    return 'Row $row: Invalid date \"$value\". Expected MM.DD (e.g. 01.15).';
+  }
+
+  @override
+  String csvErrorDuplicateDate(int row, String value) {
+    return 'Row $row: Duplicate date \"$value\".';
+  }
+
+  @override
+  String csvErrorIncompleteRow(int row, String date) {
+    return 'Row $row ($date): Either fill all 6 prayer times or leave all 6 empty.';
+  }
+
+  @override
+  String csvErrorInvalidTime(int row, String value) {
+    return 'Row $row: Invalid time \"$value\". Expected HH:MM (24-hour format).';
+  }
+
+  @override
+  String csvErrorInvalidOrder(int row, String date) {
+    return 'Row $row ($date): Prayer times must be in chronological 24-hour order (Fajr < Shuruq < Duhr < Asr < Maghrib < Isha).';
+  }
+
+  @override
+  String get csvErrorNoValidRows =>
+      'No valid prayer time rows were found in the file.';
 }

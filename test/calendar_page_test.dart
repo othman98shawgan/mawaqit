@@ -1,6 +1,7 @@
 import 'package:alfajr/l10n/app_localizations.dart';
 import 'package:alfajr/services/daylight_time_service.dart';
 import 'package:alfajr/services/locale_service.dart';
+import 'package:alfajr/services/prayer_data_service.dart';
 import 'package:alfajr/services/theme_service.dart';
 import 'package:alfajr/ui/calendar_page.dart';
 import 'package:alfajr/ui/widgets/light_swipe_page_physics.dart';
@@ -16,6 +17,7 @@ Widget _buildTestApp(Widget child) {
       ChangeNotifierProvider(create: (_) => DaylightSavingNotifier()),
       ChangeNotifierProvider(create: (_) => ThemeNotifier(ThemeMode.light)),
       ChangeNotifierProvider(create: (_) => LocaleNotifier(const Locale('en'), 'alQuds')),
+      ChangeNotifierProvider(create: (_) => PrayerDataNotifier()),
     ],
     child: MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,

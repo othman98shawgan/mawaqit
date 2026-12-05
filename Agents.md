@@ -33,3 +33,4 @@ When preparing a Pull Request reminder, always format the PR Description inside 
 - [x] feat: add swipe navigation between days in Calendar view using PageController
 - [x] fix: auto-stop unstopped prayer alarms after 5 minutes and prevent re-ringing on app launch (#220)
 - [x] feat: merge prayer notifications, reminders, and alarms into unified alerts modal
+- [x] feat: add custom prayer times CSV import and template download

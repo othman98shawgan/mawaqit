@@ -6,11 +6,11 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:alfajr/l10n/app_localizations.dart';
 
-import '../data/prayer_times.dart';
 import '../models/prayers.dart';
 import '../services/day_of_year_service.dart';
 import '../services/daylight_time_service.dart';
 import '../services/locale_service.dart';
+import '../services/prayer_data_service.dart';
 import '../services/prayer_methods.dart';
 import '../services/theme_service.dart';
 import 'widgets/light_swipe_page_physics.dart';
@@ -75,6 +75,7 @@ class _CalendarPageState extends State<CalendarPage> {
   }
 
   String _adjustTime(String time, bool isSummerTime, int currTimeDiff) {
+    if (!isValidTimeString(time)) return '--:--';
     if (!isSummerTime && currTimeDiff == 0) return time;
     final parts = time.split(':');
     final hour = int.parse(parts[0]);
@@ -150,11 +151,14 @@ class _CalendarPageState extends State<CalendarPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer3<DaylightSavingNotifier, ThemeNotifier, LocaleNotifier>(
-      builder: (context, daylightSaving, theme, localeProvider, child) {
+    return Consumer4<DaylightSavingNotifier, ThemeNotifier, LocaleNotifier, PrayerDataNotifier>(
+      builder: (context, daylightSaving, theme, localeProvider, prayerData, child) {
         final locale = localeProvider.locale.toString();
-        final summerTime = daylightSaving.getSummerTimeForDate(pickedDate);
-        final prayersForPickedDate = PrayersModel.fromJson(cachedPrayersList[dayOfYear(pickedDate)]);
+        final activePrayerList = prayerData.getPrayerListForCity(localeProvider.city);
+        final applyDst = prayerData.shouldApplyDstForCity(localeProvider.city);
+        final summerTime = applyDst ? daylightSaving.getSummerTimeForDate(pickedDate) : false;
+        final prayersForPickedDate =
+            PrayersModel.fromJson(Map<String, dynamic>.from(activePrayerList[dayOfYear(pickedDate)] as Map));
 
         final dateTextWidget = Text(
           DateFormat('dd MMM yyyy', locale).format(pickedDate),
@@ -235,10 +239,15 @@ class _CalendarPageState extends State<CalendarPage> {
                       children: <Widget>[
                         Builder(builder: (context) {
                           final l10n = AppLocalizations.of(context)!;
-                          final cityName = getCitiesMap(l10n)[localeProvider.city] ?? localeProvider.city;
+                          final cityName = prayerData.resolveCityName(localeProvider.city, l10n);
                           final dstLabel = summerTime ? l10n.settingsSummerTime : l10n.settingsWinterTime;
-                          final fasting = _diffTimes(prayersForPickedDate.fajr, prayersForPickedDate.maghrib);
-                          final daylight = _diffTimes(prayersForPickedDate.shuruq, prayersForPickedDate.maghrib);
+                          final hasTimes = prayersForPickedDate.isNotEmpty;
+                          final fasting = hasTimes
+                              ? _diffTimes(prayersForPickedDate.fajr, prayersForPickedDate.maghrib)
+                              : Duration.zero;
+                          final daylight = hasTimes
+                              ? _diffTimes(prayersForPickedDate.shuruq, prayersForPickedDate.maghrib)
+                              : Duration.zero;
 
                           return MyCard(
                               height: mainCardHeight,
@@ -295,7 +304,9 @@ class _CalendarPageState extends State<CalendarPage> {
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      '${l10n.fastingDuration(fasting.inHours, fasting.inMinutes.remainder(60))}  •  ${l10n.daylightDuration(daylight.inHours, daylight.inMinutes.remainder(60))}',
+                                      hasTimes
+                                          ? '${l10n.fastingDuration(fasting.inHours, fasting.inMinutes.remainder(60))}  •  ${l10n.daylightDuration(daylight.inHours, daylight.inMinutes.remainder(60))}'
+                                          : l10n.noPrayerTimesForDate,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       textAlign: TextAlign.center,
@@ -320,8 +331,9 @@ class _CalendarPageState extends State<CalendarPage> {
                             },
                             itemBuilder: (context, page) {
                               final pageDate = _dateForPage(page);
-                              final pagePrayers = PrayersModel.fromJson(cachedPrayersList[dayOfYear(pageDate)]);
-                              final pageSummerTime = daylightSaving.getSummerTimeForDate(pageDate);
+                              final pagePrayers =
+                                  PrayersModel.fromJson(Map<String, dynamic>.from(activePrayerList[dayOfYear(pageDate)] as Map));
+                              final pageSummerTime = applyDst ? daylightSaving.getSummerTimeForDate(pageDate) : false;
                               final currTimeDiff = localeProvider.timeDiff;
 
                               return RepaintBoundary(

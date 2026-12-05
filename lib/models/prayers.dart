@@ -18,14 +18,42 @@ class PrayersModel {
         maghrib = "00:00",
         isha = "00:00";
 
+  PrayersModel.emptyForDate(this.date)
+      : fajr = '',
+        shuruq = '',
+        duhr = '',
+        asr = '',
+        maghrib = '',
+        isha = '';
+
+  bool get isEmpty =>
+      fajr.isEmpty ||
+      shuruq.isEmpty ||
+      duhr.isEmpty ||
+      asr.isEmpty ||
+      maghrib.isEmpty ||
+      isha.isEmpty;
+
+  bool get isNotEmpty => !isEmpty;
+
   PrayersModel.fromJson(Map<String, dynamic> json)
-      : date = json['Date'],
-        fajr = json['Fajr'],
-        shuruq = json['Shuruq'],
-        duhr = json['Duhr'],
-        asr = json['Asr'],
-        maghrib = json['Maghrib'],
-        isha = json['Isha'];
+      : date = (json['Date'] ?? json['date'] ?? '').toString(),
+        fajr = (json['Fajr'] ?? json['fajr'] ?? '').toString(),
+        shuruq = (json['Shuruq'] ?? json['shuruq'] ?? '').toString(),
+        duhr = (json['Duhr'] ?? json['duhr'] ?? '').toString(),
+        asr = (json['Asr'] ?? json['asr'] ?? '').toString(),
+        maghrib = (json['Maghrib'] ?? json['maghrib'] ?? '').toString(),
+        isha = (json['Isha'] ?? json['isha'] ?? '').toString();
+
+  Map<String, dynamic> toStorageJson() => {
+        'Date': date,
+        'Fajr': fajr,
+        'Shuruq': shuruq,
+        'Duhr': duhr,
+        'Asr': asr,
+        'Maghrib': maghrib,
+        'Isha': isha,
+      };
 
   Map<String, dynamic> toJson() => {
         'date': date,

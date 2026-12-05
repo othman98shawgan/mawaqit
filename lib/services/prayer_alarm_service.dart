@@ -7,13 +7,13 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:rxdart/rxdart.dart';
 
-import '../data/prayer_times.dart';
 import '../models/prayer.dart';
 import '../models/prayer_alarm.dart';
 import '../models/prayers.dart';
 import 'day_of_year_service.dart';
 import 'daylight_time_service.dart';
 import 'notifications_service.dart';
+import 'prayer_data_service.dart';
 import 'prayer_methods.dart';
 import 'store_manager.dart';
 
@@ -397,7 +397,7 @@ class PrayerAlarmService {
     List prayersData = prayerList ?? [];
     if (prayersData.isEmpty) {
       try {
-        prayersData = cachedPrayersList;
+        prayersData = PrayerDataNotifier.activePrayerList;
       } catch (e) {
         debugPrint('Error loading prayersJson for alarms: $e');
         return;
@@ -411,7 +411,9 @@ class PrayerAlarmService {
     // Build today and next 13 days of prayers (14-day rolling buffer)
     for (int dayOffset = 0; dayOffset <= 13; dayOffset++) {
       final targetDate = now.add(Duration(days: dayOffset));
-      final dayDst = summerTime ?? DaylightSavingNotifier.isDstOnDate(targetDate);
+      final dayDst = PrayerDataNotifier.activeApplyDst
+          ? (summerTime ?? DaylightSavingNotifier.isDstOnDate(targetDate))
+          : false;
       final dayIdx = dayOfYear(targetDate);
       if (dayIdx >= 0 && dayIdx < prayersData.length) {
         final dayPrayersModel = PrayersModel.fromJson(prayersData[dayIdx]);
