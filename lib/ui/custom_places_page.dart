@@ -208,18 +208,9 @@ class _CustomPlacesPageState extends State<CustomPlacesPage> {
   }) async {
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textColor = isDark ? Colors.white : Colors.black87;
-    final accentColor = isDark ? darkThemeSwatch : color3;
-    final localeProvider = Provider.of<LocaleNotifier>(context, listen: false);
-    final prayerData = Provider.of<PrayerDataNotifier>(context, listen: false);
-    final textDirection = localeProvider.getTextDirection(localeProvider.locale);
-
-    final nameController = TextEditingController(text: defaultName);
-    bool includesDst = true;
-    String? nameError;
     final sample = _findPreviewDay(result.prayers);
 
-    await showModalBottomSheet<void>(
+    final activatedName = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -227,201 +218,20 @@ class _CustomPlacesPageState extends State<CustomPlacesPage> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (sheetContext, setSheetState) {
-          return Directionality(
-            textDirection: textDirection,
-            child: SafeArea(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  20,
-                  0,
-                  20,
-                  MediaQuery.of(sheetContext).viewInsets.bottom + 20,
-                ),
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        l10n.importCsvButton,
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                          color: textColor,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      if (result.missingDaysCount > 0) ...[
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: Colors.amber.withValues(alpha: 0.16),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.amber.shade700),
-                          ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Icon(Icons.warning_amber_rounded, color: Colors.amber.shade700),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      l10n.missingDatesAlertTitle,
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        color: isDark ? Colors.amber.shade200 : Colors.amber.shade900,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      l10n.missingDatesAlertBody(
-                                        result.missingDaysCount,
-                                        result.populatedDaysCount,
-                                      ),
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        color: isDark ? Colors.amber.shade100 : Colors.amber.shade900,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                      ],
-                      TextField(
-                        controller: nameController,
-                        style: TextStyle(color: textColor),
-                        decoration: InputDecoration(
-                          labelText: l10n.placeNameLabel,
-                          errorText: nameError,
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        l10n.csvDstModeTitle,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: textColor,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      RadioGroup<bool>(
-                        groupValue: includesDst,
-                        onChanged: (val) {
-                          if (val != null) {
-                            setSheetState(() => includesDst = val);
-                          }
-                        },
-                        child: Column(
-                          children: [
-                            RadioListTile<bool>(
-                              value: true,
-                              contentPadding: EdgeInsets.zero,
-                              activeColor: accentColor,
-                              title: Text(l10n.csvDstIncludesDst, style: TextStyle(color: textColor, fontSize: 14)),
-                            ),
-                            RadioListTile<bool>(
-                              value: false,
-                              contentPadding: EdgeInsets.zero,
-                              activeColor: accentColor,
-                              title: Text(l10n.csvDstWinterOnly, style: TextStyle(color: textColor, fontSize: 14)),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.05),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l10n.previewSampleDate(sample.date),
-                              style: TextStyle(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 13,
-                                color: textColor,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Wrap(
-                              spacing: 12,
-                              runSpacing: 6,
-                              children: [
-                                _PreviewChip(label: l10n.fajrString, time: sample.fajr, textColor: textColor),
-                                _PreviewChip(label: l10n.shuruqString, time: sample.shuruq, textColor: textColor),
-                                _PreviewChip(label: l10n.duhrString, time: sample.duhr, textColor: textColor),
-                                _PreviewChip(label: l10n.asrString, time: sample.asr, textColor: textColor),
-                                _PreviewChip(label: l10n.maghribString, time: sample.maghrib, textColor: textColor),
-                                _PreviewChip(label: l10n.ishaString, time: sample.isha, textColor: textColor),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      FilledButton(
-                        onPressed: () async {
-                          final trimmedName = nameController.text.trim();
-                          if (trimmedName.isEmpty) {
-                            setSheetState(() => nameError = l10n.placeNameRequired);
-                            return;
-                          }
-                          final place = CustomPrayerPlace(
-                            id: '${PrayerDataNotifier.customIdPrefix}${DateTime.now().millisecondsSinceEpoch}',
-                            name: trimmedName,
-                            includesDst: includesDst,
-                            prayers: result.prayers,
-                          );
-                          await prayerData.addPlace(place);
-                          localeProvider.setCity(place.id);
-                          prayerData.syncActiveCity(place.id);
-                          widget.updatePrayers?.call();
-                          if (sheetContext.mounted) Navigator.pop(sheetContext);
-                          if (mounted) {
-                            printSnackBar(l10n.placeActivatedSuccess(trimmedName), context, durationInSeconds: 2);
-                          }
-                        },
-                        child: Text(l10n.saveAndActivateButton),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
+      builder: (_) => _ImportPreviewSheet(
+        defaultName: defaultName,
+        result: result,
+        sample: sample,
+        updatePrayers: widget.updatePrayers,
       ),
     );
-    nameController.dispose();
+    if (activatedName != null && mounted) {
+      printSnackBar(l10n.placeActivatedSuccess(activatedName), context, durationInSeconds: 2);
+    }
   }
 
   Future<void> _showEditPlaceSheet(CustomPrayerPlace place) async {
-    final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textColor = isDark ? Colors.white : Colors.black87;
-    final accentColor = isDark ? darkThemeSwatch : color3;
-    final localeProvider = Provider.of<LocaleNotifier>(context, listen: false);
-    final prayerData = Provider.of<PrayerDataNotifier>(context, listen: false);
-    final textDirection = localeProvider.getTextDirection(localeProvider.locale);
-
-    final nameController = TextEditingController(text: place.name);
-    bool includesDst = place.includesDst;
-    String? nameError;
 
     await showModalBottomSheet<void>(
       context: context,
@@ -431,91 +241,11 @@ class _CustomPlacesPageState extends State<CustomPlacesPage> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (sheetContext, setSheetState) {
-          return Directionality(
-            textDirection: textDirection,
-            child: SafeArea(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  20,
-                  0,
-                  20,
-                  MediaQuery.of(sheetContext).viewInsets.bottom + 20,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      l10n.editPlaceTitle,
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: textColor),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: nameController,
-                      style: TextStyle(color: textColor),
-                      decoration: InputDecoration(
-                        labelText: l10n.placeNameLabel,
-                        errorText: nameError,
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      l10n.csvDstModeTitle,
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: textColor),
-                    ),
-                    RadioGroup<bool>(
-                      groupValue: includesDst,
-                      onChanged: (val) {
-                        if (val != null) {
-                          setSheetState(() => includesDst = val);
-                        }
-                      },
-                      child: Column(
-                        children: [
-                          RadioListTile<bool>(
-                            value: true,
-                            contentPadding: EdgeInsets.zero,
-                            activeColor: accentColor,
-                            title: Text(l10n.csvDstIncludesDst, style: TextStyle(color: textColor, fontSize: 14)),
-                          ),
-                          RadioListTile<bool>(
-                            value: false,
-                            contentPadding: EdgeInsets.zero,
-                            activeColor: accentColor,
-                            title: Text(l10n.csvDstWinterOnly, style: TextStyle(color: textColor, fontSize: 14)),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    FilledButton(
-                      onPressed: () async {
-                        final trimmed = nameController.text.trim();
-                        if (trimmed.isEmpty) {
-                          setSheetState(() => nameError = l10n.placeNameRequired);
-                          return;
-                        }
-                        await prayerData.updatePlace(place.copyWith(name: trimmed, includesDst: includesDst));
-                        if (localeProvider.city == place.id) {
-                          prayerData.syncActiveCity(place.id);
-                          widget.updatePrayers?.call();
-                        }
-                        if (sheetContext.mounted) Navigator.pop(sheetContext);
-                      },
-                      child: Text(l10n.saveChangesButton),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
+      builder: (_) => _EditPlaceSheet(
+        place: place,
+        updatePrayers: widget.updatePrayers,
       ),
     );
-    nameController.dispose();
   }
 
   Future<void> _confirmDeletePlace(CustomPrayerPlace place) async {
@@ -690,6 +420,350 @@ class _CustomPlacesPageState extends State<CustomPlacesPage> {
                   ),
                 ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ImportPreviewSheet extends StatefulWidget {
+  const _ImportPreviewSheet({
+    required this.defaultName,
+    required this.result,
+    required this.sample,
+    this.updatePrayers,
+  });
+
+  final String defaultName;
+  final PrayerCsvParseResult result;
+  final PrayersModel sample;
+  final Function? updatePrayers;
+
+  @override
+  State<_ImportPreviewSheet> createState() => _ImportPreviewSheetState();
+}
+
+class _ImportPreviewSheetState extends State<_ImportPreviewSheet> {
+  late final TextEditingController _nameController;
+  bool _includesDst = true;
+  String? _nameError;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController(text: widget.defaultName);
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textColor = isDark ? Colors.white : Colors.black87;
+    final accentColor = isDark ? darkThemeSwatch : color3;
+    final localeProvider = Provider.of<LocaleNotifier>(context, listen: false);
+    final prayerData = Provider.of<PrayerDataNotifier>(context, listen: false);
+    final textDirection = localeProvider.getTextDirection(localeProvider.locale);
+
+    return Directionality(
+      textDirection: textDirection,
+      child: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            0,
+            20,
+            MediaQuery.of(context).viewInsets.bottom + 20,
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.importCsvButton,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: textColor,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                if (widget.result.missingDaysCount > 0) ...[
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.amber.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.amber.shade700),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.warning_amber_rounded, color: Colors.amber.shade700),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.missingDatesAlertTitle,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  color: isDark ? Colors.amber.shade200 : Colors.amber.shade900,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                l10n.missingDatesAlertBody(
+                                  widget.result.missingDaysCount,
+                                  widget.result.populatedDaysCount,
+                                ),
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: isDark ? Colors.amber.shade100 : Colors.amber.shade900,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                ],
+                TextField(
+                  controller: _nameController,
+                  style: TextStyle(color: textColor),
+                  decoration: InputDecoration(
+                    labelText: l10n.placeNameLabel,
+                    errorText: _nameError,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  l10n.csvDstModeTitle,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: textColor,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                RadioGroup<bool>(
+                  groupValue: _includesDst,
+                  onChanged: (val) {
+                    if (val != null) {
+                      setState(() => _includesDst = val);
+                    }
+                  },
+                  child: Column(
+                    children: [
+                      RadioListTile<bool>(
+                        value: true,
+                        contentPadding: EdgeInsets.zero,
+                        activeColor: accentColor,
+                        title: Text(l10n.csvDstIncludesDst, style: TextStyle(color: textColor, fontSize: 14)),
+                      ),
+                      RadioListTile<bool>(
+                        value: false,
+                        contentPadding: EdgeInsets.zero,
+                        activeColor: accentColor,
+                        title: Text(l10n.csvDstWinterOnly, style: TextStyle(color: textColor, fontSize: 14)),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.05),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.previewSampleDate(widget.sample.date),
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                          color: textColor,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 6,
+                        children: [
+                          _PreviewChip(label: l10n.fajrString, time: widget.sample.fajr, textColor: textColor),
+                          _PreviewChip(label: l10n.shuruqString, time: widget.sample.shuruq, textColor: textColor),
+                          _PreviewChip(label: l10n.duhrString, time: widget.sample.duhr, textColor: textColor),
+                          _PreviewChip(label: l10n.asrString, time: widget.sample.asr, textColor: textColor),
+                          _PreviewChip(label: l10n.maghribString, time: widget.sample.maghrib, textColor: textColor),
+                          _PreviewChip(label: l10n.ishaString, time: widget.sample.isha, textColor: textColor),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: () async {
+                    final trimmedName = _nameController.text.trim();
+                    if (trimmedName.isEmpty) {
+                      setState(() => _nameError = l10n.placeNameRequired);
+                      return;
+                    }
+                    final place = CustomPrayerPlace(
+                      id: '${PrayerDataNotifier.customIdPrefix}${DateTime.now().millisecondsSinceEpoch}',
+                      name: trimmedName,
+                      includesDst: _includesDst,
+                      prayers: widget.result.prayers,
+                    );
+                    await prayerData.addPlace(place);
+                    localeProvider.setCity(place.id);
+                    prayerData.syncActiveCity(place.id);
+                    widget.updatePrayers?.call();
+                    if (context.mounted) Navigator.pop(context, trimmedName);
+                  },
+                  child: Text(l10n.saveAndActivateButton),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EditPlaceSheet extends StatefulWidget {
+  const _EditPlaceSheet({
+    required this.place,
+    this.updatePrayers,
+  });
+
+  final CustomPrayerPlace place;
+  final Function? updatePrayers;
+
+  @override
+  State<_EditPlaceSheet> createState() => _EditPlaceSheetState();
+}
+
+class _EditPlaceSheetState extends State<_EditPlaceSheet> {
+  late final TextEditingController _nameController;
+  late bool _includesDst;
+  String? _nameError;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController(text: widget.place.name);
+    _includesDst = widget.place.includesDst;
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textColor = isDark ? Colors.white : Colors.black87;
+    final accentColor = isDark ? darkThemeSwatch : color3;
+    final localeProvider = Provider.of<LocaleNotifier>(context, listen: false);
+    final prayerData = Provider.of<PrayerDataNotifier>(context, listen: false);
+    final textDirection = localeProvider.getTextDirection(localeProvider.locale);
+
+    return Directionality(
+      textDirection: textDirection,
+      child: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            0,
+            20,
+            MediaQuery.of(context).viewInsets.bottom + 20,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.editPlaceTitle,
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: textColor),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _nameController,
+                style: TextStyle(color: textColor),
+                decoration: InputDecoration(
+                  labelText: l10n.placeNameLabel,
+                  errorText: _nameError,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                l10n.csvDstModeTitle,
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: textColor),
+              ),
+              RadioGroup<bool>(
+                groupValue: _includesDst,
+                onChanged: (val) {
+                  if (val != null) {
+                    setState(() => _includesDst = val);
+                  }
+                },
+                child: Column(
+                  children: [
+                    RadioListTile<bool>(
+                      value: true,
+                      contentPadding: EdgeInsets.zero,
+                      activeColor: accentColor,
+                      title: Text(l10n.csvDstIncludesDst, style: TextStyle(color: textColor, fontSize: 14)),
+                    ),
+                    RadioListTile<bool>(
+                      value: false,
+                      contentPadding: EdgeInsets.zero,
+                      activeColor: accentColor,
+                      title: Text(l10n.csvDstWinterOnly, style: TextStyle(color: textColor, fontSize: 14)),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: () async {
+                  final trimmed = _nameController.text.trim();
+                  if (trimmed.isEmpty) {
+                    setState(() => _nameError = l10n.placeNameRequired);
+                    return;
+                  }
+                  await prayerData.updatePlace(
+                    widget.place.copyWith(name: trimmed, includesDst: _includesDst),
+                  );
+                  if (localeProvider.city == widget.place.id) {
+                    prayerData.syncActiveCity(widget.place.id);
+                    widget.updatePrayers?.call();
+                  }
+                  if (context.mounted) Navigator.pop(context);
+                },
+                child: Text(l10n.saveChangesButton),
+              ),
+            ],
+          ),
         ),
       ),
     );
