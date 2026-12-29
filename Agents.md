@@ -34,3 +34,12 @@ When preparing a Pull Request reminder, always format the PR Description inside 
 - [x] fix: auto-stop unstopped prayer alarms after 5 minutes and prevent re-ringing on app launch (#220)
 - [x] feat: merge prayer notifications, reminders, and alarms into unified alerts modal
 - [x] feat: add custom prayer times CSV import and template download
+- [ ] fix: prevent negative time until prayer when returning from background (#181)
+- [ ] fix: resolve Next/Prev prayer label overflow on small screens and large fonts (#101)
+- [ ] fix: show confirmation message on daylight savings and reminder changes (#43)
+- [ ] feat: allow user to pick local prayer times based on calculation (#225)
+- [ ] feat: support Iqama time (#66)
+- [ ] feat: add special reminders for Jumaa prayer and Surat Al-Kahf (#180)
+- [ ] feat: support adding custom reminders (#185)
+- [ ] feat: add Salah Tracker page (#186)
+- [ ] feat: add Hijri calendar page (#110)
