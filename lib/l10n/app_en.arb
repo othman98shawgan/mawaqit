@@ -1301,5 +1301,192 @@
       "placeholders": {
          "time": { "type": "String" }
       }
+   },
+   "noPrayerTimesForDate": "No prayer times available for this date",
+   "@noPrayerTimesForDate": {
+      "description": "Shown in Calendar page when a custom timetable has no entry for the selected date"
+   },
+   "customPrayerTimesTitle": "Custom Prayer Times",
+   "@customPrayerTimesTitle": {
+      "description": "Settings tile title for importing custom prayer times"
+   },
+   "customPrayerTimesSubtitle": "Import CSV or download template",
+   "@customPrayerTimesSubtitle": {
+      "description": "Settings tile subtitle for custom prayer times"
+   },
+   "downloadTemplateButton": "Download CSV Template",
+   "@downloadTemplateButton": {
+      "description": "Button to download the 366-day CSV template"
+   },
+   "downloadTemplateDesc": "Save a 366-day CSV file (Date,Fajr,Shuruq,Duhr,Asr,Maghrib,Isha), edit it for your location, then import it below.",
+   "@downloadTemplateDesc": {
+      "description": "Helper text explaining the CSV template workflow"
+   },
+   "templateSavedSuccess": "Template saved successfully",
+   "@templateSavedSuccess": {
+      "description": "Snackbar when CSV template is saved"
+   },
+   "importCsvButton": "Import CSV File",
+   "@importCsvButton": {
+      "description": "Button to pick and import a CSV file"
+   },
+   "savedPlacesSection": "Imported Places",
+   "@savedPlacesSection": {
+      "description": "Section header for saved custom places"
+   },
+   "noCustomPlacesYet": "No custom places imported yet.",
+   "@noCustomPlacesYet": {
+      "description": "Empty state text when no custom places are saved"
+   },
+   "placeNameLabel": "Place Name",
+   "@placeNameLabel": {
+      "description": "Text field label for custom place name"
+   },
+   "placeNameRequired": "Please enter a place name",
+   "@placeNameRequired": {
+      "description": "Validation error when place name is empty"
+   },
+   "csvDstModeTitle": "Daylight Saving Time (DST) in CSV",
+   "@csvDstModeTitle": {
+      "description": "Section title for choosing whether imported CSV already includes DST"
+   },
+   "csvDstIncludesDst": "Includes DST (use times as-is)",
+   "@csvDstIncludesDst": {
+      "description": "Option when imported CSV already accounts for summer/winter time"
+   },
+   "csvDstWinterOnly": "All in Winter Time (apply app DST)",
+   "@csvDstWinterOnly": {
+      "description": "Option when imported CSV is in standard/winter time only"
+   },
+   "csvDstIncludesDstShort": "Includes DST",
+   "@csvDstIncludesDstShort": {
+      "description": "Short chip label for includesDst=true"
+   },
+   "csvDstWinterOnlyShort": "Winter Time (+app DST)",
+   "@csvDstWinterOnlyShort": {
+      "description": "Short chip label for includesDst=false"
+   },
+   "missingDatesAlertTitle": "Missing Dates Detected",
+   "@missingDatesAlertTitle": {
+      "description": "Alert banner title when imported CSV has fewer than 366 populated dates"
+   },
+   "missingDatesAlertBody": "{missing} of 366 dates have no prayer times ({populated} loaded). Missing dates will remain empty with no prayer times or notifications.",
+   "@missingDatesAlertBody": {
+      "description": "Alert banner body explaining partial CSV import",
+      "placeholders": {
+         "missing": { "type": "int" },
+         "populated": { "type": "int" }
+      }
+   },
+   "missingDaysBadge": "{count} missing days",
+   "@missingDaysBadge": {
+      "description": "Badge on a saved custom place with empty dates",
+      "placeholders": {
+         "count": { "type": "int" }
+      }
+   },
+   "previewSampleDate": "Preview ({date})",
+   "@previewSampleDate": {
+      "description": "Header for sample day preview in import confirmation sheet",
+      "placeholders": {
+         "date": { "type": "String" }
+      }
+   },
+   "saveAndActivateButton": "Save & Activate",
+   "@saveAndActivateButton": {
+      "description": "Button to save and activate imported custom place"
+   },
+   "saveChangesButton": "Save Changes",
+   "@saveChangesButton": {
+      "description": "Button to save edits to a custom place"
+   },
+   "editPlaceTitle": "Edit Place",
+   "@editPlaceTitle": {
+      "description": "Modal title for editing a custom place"
+   },
+   "deletePlaceTitle": "Delete Place",
+   "@deletePlaceTitle": {
+      "description": "Dialog title for confirming deletion of a custom place"
+   },
+   "deletePlaceConfirm": "Delete \"{name}\"? If active, the app will switch back to Al-Quds.",
+   "@deletePlaceConfirm": {
+      "description": "Confirmation message for deleting a custom place",
+      "placeholders": {
+         "name": { "type": "String" }
+      }
+   },
+   "placeActivatedSuccess": "\"{name}\" is now active",
+   "@placeActivatedSuccess": {
+      "description": "Snackbar when a custom place is activated",
+      "placeholders": {
+         "name": { "type": "String" }
+      }
+   },
+   "csvImportErrorTitle": "Invalid CSV File",
+   "@csvImportErrorTitle": {
+      "description": "Error dialog title when CSV parsing fails"
+   },
+   "csvErrorFileTooLarge": "File is too large (max 2 MB).",
+   "@csvErrorFileTooLarge": {
+      "description": "CSV error when file exceeds 2 MB"
+   },
+   "csvErrorUnreadable": "Could not read file as UTF-8 text.",
+   "@csvErrorUnreadable": {
+      "description": "CSV error when file cannot be decoded as UTF-8"
+   },
+   "csvErrorEmpty": "The selected CSV file is empty.",
+   "@csvErrorEmpty": {
+      "description": "CSV error for empty file"
+   },
+   "csvErrorMissingColumns": "Missing required columns: {columns}",
+   "@csvErrorMissingColumns": {
+      "description": "CSV error when required headers are missing",
+      "placeholders": {
+         "columns": { "type": "String" }
+      }
+   },
+   "csvErrorInvalidDate": "Row {row}: Invalid date \"{value}\". Expected MM.DD (e.g. 01.15).",
+   "@csvErrorInvalidDate": {
+      "description": "CSV error for invalid date cell",
+      "placeholders": {
+         "row": { "type": "int" },
+         "value": { "type": "String" }
+      }
+   },
+   "csvErrorDuplicateDate": "Row {row}: Duplicate date \"{value}\".",
+   "@csvErrorDuplicateDate": {
+      "description": "CSV error for duplicate date",
+      "placeholders": {
+         "row": { "type": "int" },
+         "value": { "type": "String" }
+      }
+   },
+   "csvErrorIncompleteRow": "Row {row} ({date}): Either fill all 6 prayer times or leave all 6 empty.",
+   "@csvErrorIncompleteRow": {
+      "description": "CSV error when a row has some empty and some filled prayer cells",
+      "placeholders": {
+         "row": { "type": "int" },
+         "date": { "type": "String" }
+      }
+   },
+   "csvErrorInvalidTime": "Row {row}: Invalid time \"{value}\". Expected HH:MM (24-hour format).",
+   "@csvErrorInvalidTime": {
+      "description": "CSV error for invalid time format",
+      "placeholders": {
+         "row": { "type": "int" },
+         "value": { "type": "String" }
+      }
+   },
+   "csvErrorInvalidOrder": "Row {row} ({date}): Prayer times must be in chronological 24-hour order (Fajr < Shuruq < Duhr < Asr < Maghrib < Isha).",
+   "@csvErrorInvalidOrder": {
+      "description": "CSV error when prayer times are not strictly increasing",
+      "placeholders": {
+         "row": { "type": "int" },
+         "date": { "type": "String" }
+      }
+   },
+   "csvErrorNoValidRows": "No valid prayer time rows were found in the file.",
+   "@csvErrorNoValidRows": {
+      "description": "CSV error when file has headers but 0 populated rows"
    }
 }

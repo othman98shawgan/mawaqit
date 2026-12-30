@@ -11,6 +11,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../resources/colors.dart';
 import '../services/locale_service.dart';
+import '../services/prayer_data_service.dart';
 import '../services/qibla_service.dart';
 import '../services/theme_service.dart';
 
@@ -286,8 +287,13 @@ class _QiblaPageState extends State<QiblaPage> with WidgetsBindingObserver {
       );
     }
 
-    final cityName =
-        getCitiesMap(l10n)[localeProvider.city] ?? l10n.alQuds;
+    String cityName;
+    try {
+      cityName = Provider.of<PrayerDataNotifier>(context, listen: false)
+          .resolveCityName(localeProvider.city, l10n);
+    } catch (_) {
+      cityName = getCitiesMap(l10n)[localeProvider.city] ?? l10n.alQuds;
+    }
 
     if (!_sensorData.hasLocation && !_usingCityFallback) {
       return _buildCenteredStatusCard(

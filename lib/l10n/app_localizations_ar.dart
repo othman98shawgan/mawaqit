@@ -980,4 +980,142 @@ class AppLocalizationsAr extends AppLocalizations {
   String alertNotifiesAt(String time) {
     return 'إشعار الساعة $time';
   }
+
+  @override
+  String get noPrayerTimesForDate => 'لا توجد مواقيت صلاة لهذا التاريخ';
+
+  @override
+  String get customPrayerTimesTitle => 'مواقيت صلاة مخصصة';
+
+  @override
+  String get customPrayerTimesSubtitle => 'استيراد ملف CSV أو تنزيل القالب';
+
+  @override
+  String get downloadTemplateButton => 'تنزيل قالب CSV';
+
+  @override
+  String get downloadTemplateDesc =>
+      'احفظ ملف CSV لـ 366 يوماً (Date,Fajr,Shuruq,Duhr,Asr,Maghrib,Isha)، عدّله لمدينتك، ثم استورده أدناه.';
+
+  @override
+  String get templateSavedSuccess => 'تم حفظ القالب بنجاح';
+
+  @override
+  String get importCsvButton => 'استيراد ملف CSV';
+
+  @override
+  String get savedPlacesSection => 'الأماكن المستوردة';
+
+  @override
+  String get noCustomPlacesYet => 'لم يتم استيراد أي أماكن مخصصة بعد.';
+
+  @override
+  String get placeNameLabel => 'اسم المكان';
+
+  @override
+  String get placeNameRequired => 'يرجى إدخال اسم المكان';
+
+  @override
+  String get csvDstModeTitle => 'التوقيت الصيفي في ملف CSV';
+
+  @override
+  String get csvDstIncludesDst =>
+      'يتضمن التوقيت الصيفي (استخدام الأوقات كما هي)';
+
+  @override
+  String get csvDstWinterOnly =>
+      'بالتوقيت الشتوي فقط (تطبيق التوقيت الصيفي للتطبيق)';
+
+  @override
+  String get csvDstIncludesDstShort => 'يشمل التوقيت الصيفي';
+
+  @override
+  String get csvDstWinterOnlyShort => 'توقيت شتوي (+صيفي التطبيق)';
+
+  @override
+  String get missingDatesAlertTitle => 'تنبيه: توجد تواريخ مفقودة';
+
+  @override
+  String missingDatesAlertBody(int missing, int populated) {
+    return '$missing من أصل 366 يوماً بدون مواقيت ($populated يوماً محمّلاً). ستبقى التواريخ المفقودة فارغة بدون مواقيت أو إشعارات.';
+  }
+
+  @override
+  String missingDaysBadge(int count) {
+    return '$count يوم مفقود';
+  }
+
+  @override
+  String previewSampleDate(String date) {
+    return 'معاينة ($date)';
+  }
+
+  @override
+  String get saveAndActivateButton => 'حفظ وتفعيل';
+
+  @override
+  String get saveChangesButton => 'حفظ التغييرات';
+
+  @override
+  String get editPlaceTitle => 'تعديل المكان';
+
+  @override
+  String get deletePlaceTitle => 'حذف المكان';
+
+  @override
+  String deletePlaceConfirm(String name) {
+    return 'حذف \"$name\"؟ إذا كان مفعّلاً، سيعود التطبيق إلى القدس.';
+  }
+
+  @override
+  String placeActivatedSuccess(String name) {
+    return 'تم تفعيل \"$name\"';
+  }
+
+  @override
+  String get csvImportErrorTitle => 'ملف CSV غير صالح';
+
+  @override
+  String get csvErrorFileTooLarge =>
+      'حجم الملف كبير جداً (الحد الأقصى 2 ميجابايت).';
+
+  @override
+  String get csvErrorUnreadable => 'تعذّر قراءة الملف كنص UTF-8.';
+
+  @override
+  String get csvErrorEmpty => 'ملف CSV المختار فارغ.';
+
+  @override
+  String csvErrorMissingColumns(String columns) {
+    return 'أعمدة مطلوبة مفقودة: $columns';
+  }
+
+  @override
+  String csvErrorInvalidDate(int row, String value) {
+    return 'السطر $row: تاريخ غير صالح \"$value\". الصيغة المطلوبة MM.DD (مثال 01.15).';
+  }
+
+  @override
+  String csvErrorDuplicateDate(int row, String value) {
+    return 'السطر $row: تاريخ مكرر \"$value\".';
+  }
+
+  @override
+  String csvErrorIncompleteRow(int row, String date) {
+    return 'السطر $row ($date): يجب تعبئة جميع الصلوات الست أو تركها جميعاً فارغة.';
+  }
+
+  @override
+  String csvErrorInvalidTime(int row, String value) {
+    return 'السطر $row: وقت غير صالح \"$value\". الصيغة المطلوبة HH:MM بنظام 24 ساعة.';
+  }
+
+  @override
+  String csvErrorInvalidOrder(int row, String date) {
+    return 'السطر $row ($date): يجب أن تكون أوقات الصلاة مرتبة تصاعدياً بنظام 24 ساعة (الفجر < الشروق < الظهر < العصر < المغرب < العشاء).';
+  }
+
+  @override
+  String get csvErrorNoValidRows =>
+      'لم يتم العثور على أي صفوف صالحة لمواقيت الصلاة في الملف.';
 }

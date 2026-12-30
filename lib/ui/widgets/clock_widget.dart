@@ -39,12 +39,14 @@ class PrayerClockWidget extends StatefulWidget {
       required this.prayersToday,
       required this.summerTime,
       required this.timeDiff,
-      required this.prayerList});
+      required this.prayerList,
+      this.applyDst = true});
 
   final PrayersModel prayersToday;
   final bool summerTime;
   final int timeDiff;
   final List prayerList;
+  final bool applyDst;
 
   @override
   State<PrayerClockWidget> createState() => _PrayerClockState();
@@ -56,21 +58,24 @@ class _PrayerClockState extends State<PrayerClockWidget> {
 
   void updatePrayers() {
     final dstNotifier = Provider.of<DaylightSavingNotifier>(context, listen: false);
+    final effectiveSummer = widget.applyDst ? widget.summerTime : false;
+    final effectiveAuto = widget.applyDst && dstNotifier.isAutoDst;
     next = getNextPrayer(
-        DateTime.now(), widget.prayersToday, widget.summerTime, widget.timeDiff, widget.prayerList,
-        isAutoMode: dstNotifier.isAutoDst);
+        DateTime.now(), widget.prayersToday, effectiveSummer, widget.timeDiff, widget.prayerList,
+        isAutoMode: effectiveAuto);
     prev = getPrevPrayer(
-        DateTime.now(), widget.prayersToday, widget.summerTime, widget.timeDiff, widget.prayerList,
-        isAutoMode: dstNotifier.isAutoDst);
+        DateTime.now(), widget.prayersToday, effectiveSummer, widget.timeDiff, widget.prayerList,
+        isAutoMode: effectiveAuto);
   }
 
   String printDuration(Duration duration) {
     if (duration.isNegative) {
       updatePrayers();
     }
-    return "${duration.inHours.toString().padLeft(2, '0')}:"
-        "${duration.inMinutes.remainder(60).toString().padLeft(2, '0')}:"
-        "${duration.inSeconds.remainder(60).toString().padLeft(2, '0')}";
+    final safeDuration = duration.isNegative ? Duration.zero : duration;
+    return "${safeDuration.inHours.toString().padLeft(2, '0')}:"
+        "${safeDuration.inMinutes.remainder(60).toString().padLeft(2, '0')}:"
+        "${safeDuration.inSeconds.remainder(60).toString().padLeft(2, '0')}";
   }
 
   @override
@@ -94,8 +99,10 @@ class _PrayerClockState extends State<PrayerClockWidget> {
     );
 
     return TimerBuilder.periodic(const Duration(seconds: 1), builder: (context) {
-      var nextText = printDuration(next.time.difference(DateTime.now()));
-      var prevText = printDuration(DateTime.now().difference(prev.time));
+      final hasNext = next.label.isNotEmpty;
+      final hasPrev = prev.label.isNotEmpty;
+      var nextText = hasNext ? printDuration(next.time.difference(DateTime.now())) : '--:--:--';
+      var prevText = hasPrev ? printDuration(DateTime.now().difference(prev.time)) : '--:--:--';
 
       return Column(
         children: [
@@ -112,8 +119,10 @@ class _PrayerClockState extends State<PrayerClockWidget> {
                   alignment: prayerTextAlingment,
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    AppLocalizations.of(context)!
-                        .timeUntil(getPrayerTranslation(next.label, context)),
+                    hasNext
+                        ? AppLocalizations.of(context)!
+                            .timeUntil(getPrayerTranslation(next.label, context))
+                        : '--',
                     style: prayerTextStyle,
                   ),
                 ),
@@ -149,8 +158,10 @@ class _PrayerClockState extends State<PrayerClockWidget> {
                   alignment: prayerTextAlingment,
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    AppLocalizations.of(context)!
-                        .timeSince(getPrayerTranslation(prev.label, context)),
+                    hasPrev
+                        ? AppLocalizations.of(context)!
+                            .timeSince(getPrayerTranslation(prev.label, context))
+                        : '--',
                     style: prayerTextStyle,
                   ),
                 ),

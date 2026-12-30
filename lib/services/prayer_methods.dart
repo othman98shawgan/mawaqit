@@ -10,6 +10,16 @@ import '../models/prayer.dart';
 import '../models/prayers.dart';
 import 'day_of_year_service.dart';
 import 'daylight_time_service.dart';
+import 'prayer_data_service.dart';
+
+bool isValidTimeString(String time) {
+  if (time.isEmpty || !time.contains(':')) return false;
+  final parts = time.split(':');
+  if (parts.length < 2) return false;
+  final h = int.tryParse(parts[0]);
+  final m = int.tryParse(parts[1]);
+  return h != null && m != null && h >= 0 && h <= 23 && m >= 0 && m <= 59;
+}
 
 void printSnackBar(String message, BuildContext context, {int durationInSeconds = 1}) {
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -23,114 +33,141 @@ void printSnackBar(String message, BuildContext context, {int durationInSeconds 
 Prayer getNextPrayer(
     DateTime time, PrayersModel today, bool summerTime, int timeDiff, List prayerList,
     {bool isAutoMode = true}) {
-  DateTime fajr =
-      DateTime(time.year, time.month, time.day, getHour(today.fajr), getMinute(today.fajr));
-  DateTime shuruq =
-      DateTime(time.year, time.month, time.day, getHour(today.shuruq), getMinute(today.shuruq));
-  DateTime duhr =
-      DateTime(time.year, time.month, time.day, getHour(today.duhr), getMinute(today.duhr));
-  DateTime asr =
-      DateTime(time.year, time.month, time.day, getHour(today.asr), getMinute(today.asr));
-  DateTime maghrib =
-      DateTime(time.year, time.month, time.day, getHour(today.maghrib), getMinute(today.maghrib));
-  DateTime isha =
-      DateTime(time.year, time.month, time.day, getHour(today.isha), getMinute(today.isha));
+  if (today.isNotEmpty) {
+    DateTime fajr =
+        DateTime(time.year, time.month, time.day, getHour(today.fajr), getMinute(today.fajr));
+    DateTime shuruq =
+        DateTime(time.year, time.month, time.day, getHour(today.shuruq), getMinute(today.shuruq));
+    DateTime duhr =
+        DateTime(time.year, time.month, time.day, getHour(today.duhr), getMinute(today.duhr));
+    DateTime asr =
+        DateTime(time.year, time.month, time.day, getHour(today.asr), getMinute(today.asr));
+    DateTime maghrib =
+        DateTime(time.year, time.month, time.day, getHour(today.maghrib), getMinute(today.maghrib));
+    DateTime isha =
+        DateTime(time.year, time.month, time.day, getHour(today.isha), getMinute(today.isha));
 
-  if (summerTime) {
-    fajr = fajr.add(const Duration(hours: 1));
-    shuruq = shuruq.add(const Duration(hours: 1));
-    duhr = duhr.add(const Duration(hours: 1));
-    asr = asr.add(const Duration(hours: 1));
-    maghrib = maghrib.add(const Duration(hours: 1));
-    isha = isha.add(const Duration(hours: 1));
+    if (summerTime) {
+      fajr = fajr.add(const Duration(hours: 1));
+      shuruq = shuruq.add(const Duration(hours: 1));
+      duhr = duhr.add(const Duration(hours: 1));
+      asr = asr.add(const Duration(hours: 1));
+      maghrib = maghrib.add(const Duration(hours: 1));
+      isha = isha.add(const Duration(hours: 1));
+    }
+
+    if (timeDiff != 0) {
+      fajr = fajr.add(Duration(minutes: timeDiff));
+      shuruq = shuruq.add(Duration(minutes: timeDiff));
+      duhr = duhr.add(Duration(minutes: timeDiff));
+      asr = asr.add(Duration(minutes: timeDiff));
+      maghrib = maghrib.add(Duration(minutes: timeDiff));
+      isha = isha.add(Duration(minutes: timeDiff));
+    }
+
+    if (time.isBefore(fajr)) return Prayer("Fajr", fajr);
+    if (time.isBefore(shuruq)) return Prayer("Shuruq", shuruq);
+    if (time.isBefore(duhr)) return Prayer("Duhr", duhr);
+    if (time.isBefore(asr)) return Prayer("Asr", asr);
+    if (time.isBefore(maghrib)) return Prayer("Maghrib", maghrib);
+    if (time.isBefore(isha)) return Prayer("Isha", isha);
   }
 
-  if (timeDiff != 0) {
-    fajr = fajr.add(Duration(minutes: timeDiff));
-    shuruq = shuruq.add(Duration(minutes: timeDiff));
-    duhr = duhr.add(Duration(minutes: timeDiff));
-    asr = asr.add(Duration(minutes: timeDiff));
-    maghrib = maghrib.add(Duration(minutes: timeDiff));
-    isha = isha.add(Duration(minutes: timeDiff));
+  // After Isha or today has no prayer times: search upcoming non-empty days.
+  if (prayerList.isNotEmpty) {
+    for (int offset = 1; offset <= 366; offset++) {
+      final targetDate = time.add(Duration(days: offset));
+      final idx = dayOfYear(targetDate);
+      if (idx < 0 || idx >= prayerList.length) continue;
+      final candidate = PrayersModel.fromJson(Map<String, dynamic>.from(prayerList[idx] as Map));
+      if (candidate.isEmpty) continue;
+
+      DateTime fajrNext = DateTime(targetDate.year, targetDate.month, targetDate.day,
+          getHour(candidate.fajr), getMinute(candidate.fajr));
+      final bool nextSummer = isAutoMode
+          ? DaylightSavingNotifier.isDstOnDate(targetDate)
+          : summerTime;
+      if (nextSummer) {
+        fajrNext = fajrNext.add(const Duration(hours: 1));
+      }
+      if (timeDiff != 0) {
+        fajrNext = fajrNext.add(Duration(minutes: timeDiff));
+      }
+      return Prayer("Fajr", fajrNext);
+    }
   }
 
-  if (time.isBefore(fajr)) return Prayer("Fajr", fajr);
-  if (time.isBefore(shuruq)) return Prayer("Shuruq", shuruq);
-  if (time.isBefore(duhr)) return Prayer("Duhr", duhr);
-  if (time.isBefore(asr)) return Prayer("Asr", asr);
-  if (time.isBefore(maghrib)) return Prayer("Maghrib", maghrib);
-  if (time.isBefore(isha)) return Prayer("Isha", isha);
-
-  //after Isha
-  DateTime tomorrow = time.add(const Duration(days: 1));
-  var dayInYear = dayOfYear(tomorrow);
-
-  PrayersModel tomorrowPrayers = PrayersModel.fromJson(prayerList[dayInYear + 1]);
-  DateTime fajrTomorrow = DateTime(tomorrow.year, tomorrow.month, tomorrow.day,
-      getHour(tomorrowPrayers.fajr), getMinute(tomorrowPrayers.fajr));
-  bool tomorrowSummer = isAutoMode
-      ? DaylightSavingNotifier.isDstOnDate(tomorrow)
-      : summerTime;
-  fajrTomorrow = tomorrowSummer ? fajrTomorrow.add(const Duration(hours: 1)) : fajrTomorrow;
-  fajrTomorrow = fajrTomorrow.add(Duration(minutes: timeDiff));
-  return Prayer("Fajr", fajrTomorrow);
+  return Prayer('', time);
 }
 
 Prayer getPrevPrayer(
     DateTime time, PrayersModel today, bool summerTime, int timeDiff, List prayerList,
     {bool isAutoMode = true}) {
-  DateTime fajr =
-      DateTime(time.year, time.month, time.day, getHour(today.fajr), getMinute(today.fajr));
-  DateTime shuruq =
-      DateTime(time.year, time.month, time.day, getHour(today.shuruq), getMinute(today.shuruq));
-  DateTime duhr =
-      DateTime(time.year, time.month, time.day, getHour(today.duhr), getMinute(today.duhr));
-  DateTime asr =
-      DateTime(time.year, time.month, time.day, getHour(today.asr), getMinute(today.asr));
-  DateTime maghrib =
-      DateTime(time.year, time.month, time.day, getHour(today.maghrib), getMinute(today.maghrib));
-  DateTime isha =
-      DateTime(time.year, time.month, time.day, getHour(today.isha), getMinute(today.isha));
+  if (today.isNotEmpty) {
+    DateTime fajr =
+        DateTime(time.year, time.month, time.day, getHour(today.fajr), getMinute(today.fajr));
+    DateTime shuruq =
+        DateTime(time.year, time.month, time.day, getHour(today.shuruq), getMinute(today.shuruq));
+    DateTime duhr =
+        DateTime(time.year, time.month, time.day, getHour(today.duhr), getMinute(today.duhr));
+    DateTime asr =
+        DateTime(time.year, time.month, time.day, getHour(today.asr), getMinute(today.asr));
+    DateTime maghrib =
+        DateTime(time.year, time.month, time.day, getHour(today.maghrib), getMinute(today.maghrib));
+    DateTime isha =
+        DateTime(time.year, time.month, time.day, getHour(today.isha), getMinute(today.isha));
 
-  if (summerTime) {
-    fajr = fajr.add(const Duration(hours: 1));
-    shuruq = shuruq.add(const Duration(hours: 1));
-    duhr = duhr.add(const Duration(hours: 1));
-    asr = asr.add(const Duration(hours: 1));
-    maghrib = maghrib.add(const Duration(hours: 1));
-    isha = isha.add(const Duration(hours: 1));
+    if (summerTime) {
+      fajr = fajr.add(const Duration(hours: 1));
+      shuruq = shuruq.add(const Duration(hours: 1));
+      duhr = duhr.add(const Duration(hours: 1));
+      asr = asr.add(const Duration(hours: 1));
+      maghrib = maghrib.add(const Duration(hours: 1));
+      isha = isha.add(const Duration(hours: 1));
+    }
+
+    if (timeDiff != 0) {
+      fajr = fajr.add(Duration(minutes: timeDiff));
+      shuruq = shuruq.add(Duration(minutes: timeDiff));
+      duhr = duhr.add(Duration(minutes: timeDiff));
+      asr = asr.add(Duration(minutes: timeDiff));
+      maghrib = maghrib.add(Duration(minutes: timeDiff));
+      isha = isha.add(Duration(minutes: timeDiff));
+    }
+
+    if (time.isAfter(isha)) return Prayer("Isha", isha);
+    if (time.isAfter(maghrib)) return Prayer("Maghrib", maghrib);
+    if (time.isAfter(asr)) return Prayer("Asr", asr);
+    if (time.isAfter(duhr)) return Prayer("Duhr", duhr);
+    if (time.isAfter(shuruq)) return Prayer("Shuruq", shuruq);
+    if (time.isAfter(fajr)) return Prayer("Fajr", fajr);
   }
 
-  if (timeDiff != 0) {
-    fajr = fajr.add(Duration(minutes: timeDiff));
-    shuruq = shuruq.add(Duration(minutes: timeDiff));
-    duhr = duhr.add(Duration(minutes: timeDiff));
-    asr = asr.add(Duration(minutes: timeDiff));
-    maghrib = maghrib.add(Duration(minutes: timeDiff));
-    isha = isha.add(Duration(minutes: timeDiff));
+  // Before Fajr or today has no prayer times: search previous non-empty days.
+  if (prayerList.isNotEmpty) {
+    for (int offset = 1; offset <= 366; offset++) {
+      final targetDate = time.subtract(Duration(days: offset));
+      final idx = dayOfYear(targetDate);
+      if (idx < 0 || idx >= prayerList.length) continue;
+      final candidate = PrayersModel.fromJson(Map<String, dynamic>.from(prayerList[idx] as Map));
+      if (candidate.isEmpty) continue;
+
+      DateTime ishaPrev = DateTime(targetDate.year, targetDate.month, targetDate.day,
+          getHour(candidate.isha), getMinute(candidate.isha));
+      final bool prevSummer = isAutoMode
+          ? DaylightSavingNotifier.isDstOnDate(targetDate)
+          : summerTime;
+      if (prevSummer) {
+        ishaPrev = ishaPrev.add(const Duration(hours: 1));
+      }
+      if (timeDiff != 0) {
+        ishaPrev = ishaPrev.add(Duration(minutes: timeDiff));
+      }
+      return Prayer("Isha", ishaPrev);
+    }
   }
 
-  if (time.isAfter(isha)) return Prayer("Isha", isha);
-  if (time.isAfter(maghrib)) return Prayer("Maghrib", maghrib);
-  if (time.isAfter(asr)) return Prayer("Asr", asr);
-  if (time.isAfter(duhr)) return Prayer("Duhr", duhr);
-  if (time.isAfter(shuruq)) return Prayer("Shuruq", shuruq);
-  if (time.isAfter(fajr)) return Prayer("Fajr", fajr);
-
-  //before Fajr
-  DateTime yesterday = time.subtract(const Duration(days: 1));
-  var dayInYear = dayOfYear(yesterday);
-
-  PrayersModel yesterdayPrayers = PrayersModel.fromJson(prayerList[dayInYear - 1]);
-
-  DateTime ishaYesterday = DateTime(yesterday.year, yesterday.month, yesterday.day,
-      getHour(yesterdayPrayers.isha), getMinute(yesterdayPrayers.isha));
-  bool yesterdaySummer = isAutoMode
-      ? DaylightSavingNotifier.isDstOnDate(yesterday)
-      : summerTime;
-  ishaYesterday = yesterdaySummer ? ishaYesterday.add(const Duration(hours: 1)) : ishaYesterday;
-  ishaYesterday = ishaYesterday.add(Duration(minutes: timeDiff));
-  return Prayer("Isha", ishaYesterday);
+  return Prayer('', time);
 }
 
 int getHour(String time) {
@@ -172,6 +209,7 @@ bool removePassedPrayers(List<String> prayers) {
 }
 
 List<Prayer> getTodayPrayers(PrayersModel prayersToday, bool summerTime, int timeDiff) {
+  if (prayersToday.isEmpty) return [];
   var time = DateTime.now();
   List<Prayer> today = [];
   DateTime fajr = DateTime(
@@ -232,6 +270,7 @@ List<Prayer> getNextWeekPrayers(
 }
 
 List<Prayer> getDayPrayers(DateTime day, PrayersModel prayers, bool summerTime, int timeDiff) {
+  if (prayers.isEmpty) return [];
   var time = day;
   List<Prayer> prayersList = [];
   DateTime fajr =
@@ -339,9 +378,18 @@ Map<String, String> getLocalizedPrayerAlarmMessages(
 }
 
 String adjustTime(BuildContext context, String time, [DateTime? forDate]) {
-  var currTimeDiff = Provider.of<LocaleNotifier>(context, listen: false).timeDiff;
-  var dstNotifier = Provider.of<DaylightSavingNotifier>(context, listen: false);
-  var summerTime = forDate != null ? dstNotifier.getSummerTimeForDate(forDate) : dstNotifier.getSummerTime();
+  if (!isValidTimeString(time)) return '--:--';
+  final localeNotifier = Provider.of<LocaleNotifier>(context, listen: false);
+  final currTimeDiff = localeNotifier.timeDiff;
+  final dstNotifier = Provider.of<DaylightSavingNotifier>(context, listen: false);
+  bool applyDst = true;
+  try {
+    applyDst = Provider.of<PrayerDataNotifier>(context, listen: false)
+        .shouldApplyDstForCity(localeNotifier.city);
+  } catch (_) {}
+  final summerTime = applyDst
+      ? (forDate != null ? dstNotifier.getSummerTimeForDate(forDate) : dstNotifier.getSummerTime())
+      : false;
   if (!summerTime && currTimeDiff == 0) return time;
   int hour = int.parse(time.split(':')[0]);
   int minute = int.parse(time.split(':')[1]);

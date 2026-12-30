@@ -13,8 +13,10 @@ import '../services/nav_style_service.dart';
 import '../services/notifications_service.dart';
 import '../services/prayer_alarm_service.dart';
 
+import '../services/prayer_data_service.dart';
 import '../services/store_manager.dart';
 import '../services/theme_service.dart';
+import 'custom_places_page.dart';
 import 'widgets/alarm_dialog.dart';
 
 var localeMap = {'ar': "العربية", 'en': "English"};
@@ -167,6 +169,7 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
     var fontFamily = 'Tajawal';
 
     var citiesList = getCitiesMap(AppLocalizations.of(context)!);
+    final prayerData = Provider.of<PrayerDataNotifier>(context);
 
     return Consumer6<ThemeNotifier, DaylightSavingNotifier, ReminderNotifier, DhikrNotifier,
         NotificationsStatusNotifier, LocaleNotifier>(
@@ -278,11 +281,33 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
                               strutStyle: const StrutStyle(forceStrutHeight: true),
                               style: TextStyle(fontFamily: fontFamily),
                             ),
-                            value: Text('$cityDescriptionString: ${citiesList[localeProvider.city]!}',
+                            value: Text(
+                                '$cityDescriptionString: ${prayerData.resolveCityName(localeProvider.city, AppLocalizations.of(context)!)}',
                                 strutStyle: const StrutStyle(forceStrutHeight: true),
                                 style: TextStyle(fontFamily: fontFamily)),
                             onPressed: (context) {
                               showCitiesDialog(context, localeProvider.city, citiesList, widget.updatePrayers!);
+                            },
+                          ),
+                          SettingsTile.navigation(
+                            leading: const Icon(Icons.upload_file),
+                            title: Text(
+                              AppLocalizations.of(context)!.customPrayerTimesTitle,
+                              strutStyle: const StrutStyle(forceStrutHeight: true),
+                              style: TextStyle(fontFamily: fontFamily),
+                            ),
+                            value: Text(
+                              AppLocalizations.of(context)!.customPrayerTimesSubtitle,
+                              strutStyle: const StrutStyle(forceStrutHeight: true),
+                              style: TextStyle(fontFamily: fontFamily),
+                            ),
+                            onPressed: (context) {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => CustomPlacesPage(updatePrayers: widget.updatePrayers),
+                                ),
+                              );
                             },
                           ),
                           if (_isDevMode)
@@ -486,11 +511,33 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
                               strutStyle: const StrutStyle(forceStrutHeight: true),
                               style: TextStyle(fontFamily: fontFamily),
                             ),
-                            value: Text('$cityDescriptionString: ${citiesList[localeProvider.city]!}',
+                            value: Text(
+                                '$cityDescriptionString: ${prayerData.resolveCityName(localeProvider.city, AppLocalizations.of(context)!)}',
                                 strutStyle: const StrutStyle(forceStrutHeight: true),
                                 style: TextStyle(fontFamily: fontFamily)),
                             onPressed: (context) {
                               showCitiesDialog(context, localeProvider.city, citiesList, widget.updatePrayers!);
+                            },
+                          ),
+                          SettingsTile.navigation(
+                            leading: const Icon(Icons.upload_file),
+                            title: Text(
+                              AppLocalizations.of(context)!.customPrayerTimesTitle,
+                              strutStyle: const StrutStyle(forceStrutHeight: true),
+                              style: TextStyle(fontFamily: fontFamily),
+                            ),
+                            value: Text(
+                              AppLocalizations.of(context)!.customPrayerTimesSubtitle,
+                              strutStyle: const StrutStyle(forceStrutHeight: true),
+                              style: TextStyle(fontFamily: fontFamily),
+                            ),
+                            onPressed: (context) {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => CustomPlacesPage(updatePrayers: widget.updatePrayers),
+                                ),
+                              );
                             },
                           ),
                           if (_isDevMode)
@@ -538,6 +585,8 @@ Future<void> showCitiesDialog(
   final textColor = isDark ? Colors.white : Colors.black87;
   final accentColor = isDark ? darkThemeSwatch : color3;
   final localeProvider = Provider.of<LocaleNotifier>(context, listen: false);
+  final prayerData = Provider.of<PrayerDataNotifier>(context, listen: false);
+  final customPlaces = prayerData.places;
   final textDirection = localeProvider.getTextDirection(localeProvider.locale);
 
   await showModalBottomSheet<void>(
@@ -550,6 +599,7 @@ Future<void> showCitiesDialog(
     ),
     builder: (sheetContext) {
       final maxHeight = MediaQuery.of(sheetContext).size.height * 0.65;
+      final totalItems = customPlaces.length + citiesList.length;
       return Directionality(
         textDirection: textDirection,
         child: SafeArea(
@@ -560,23 +610,66 @@ Future<void> showCitiesDialog(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-                  child: Text(
-                    l10n.citySelect,
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                      color: textColor,
-                    ),
+                  padding: const EdgeInsets.fromLTRB(24, 0, 16, 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.citySelect,
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                            color: textColor,
+                          ),
+                        ),
+                      ),
+                      TextButton.icon(
+                        onPressed: () {
+                          Navigator.pop(sheetContext);
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => CustomPlacesPage(updatePrayers: updatePrayers),
+                            ),
+                          );
+                        },
+                        icon: Icon(Icons.upload_file, size: 18, color: accentColor),
+                        label: Text(
+                          l10n.importCsvButton,
+                          style: TextStyle(color: accentColor, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 Flexible(
                   child: ListView.builder(
                     shrinkWrap: true,
                     padding: const EdgeInsets.only(bottom: 12),
-                    itemCount: citiesList.length,
+                    itemCount: totalItems,
                     itemBuilder: (BuildContext context, int index) {
-                      final cityLabel = citiesList[index];
+                      if (index < customPlaces.length) {
+                        final place = customPlaces[index];
+                        final isSelected = city == place.id;
+                        return ListTile(
+                          leading: Icon(Icons.place_outlined, color: accentColor),
+                          title: Text(
+                            place.name,
+                            style: TextStyle(
+                              color: textColor,
+                              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                            ),
+                          ),
+                          trailing: isSelected ? Icon(Icons.check, color: accentColor) : null,
+                          onTap: () {
+                            Navigator.pop(sheetContext);
+                            Provider.of<LocaleNotifier>(context, listen: false).setCity(place.id);
+                            prayerData.syncActiveCity(place.id);
+                            updatePrayers();
+                          },
+                        );
+                      }
+                      final cityLabel = citiesList[index - customPlaces.length];
                       final isSelected = cityLabel == currentCityValue;
                       return ListTile(
                         title: Text(
@@ -591,6 +684,7 @@ Future<void> showCitiesDialog(
                           final selectedKey = citiesMap.keys.firstWhere((k) => citiesMap[k] == cityLabel);
                           Navigator.pop(sheetContext);
                           Provider.of<LocaleNotifier>(context, listen: false).setCity(selectedKey);
+                          prayerData.syncActiveCity(selectedKey);
                           updatePrayers();
                         },
                       );

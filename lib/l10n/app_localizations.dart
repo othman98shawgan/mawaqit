@@ -1765,6 +1765,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notifies at {time}'**
   String alertNotifiesAt(String time);
+
+  /// Shown in Calendar page when a custom timetable has no entry for the selected date
+  ///
+  /// In en, this message translates to:
+  /// **'No prayer times available for this date'**
+  String get noPrayerTimesForDate;
+
+  /// Settings tile title for importing custom prayer times
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Prayer Times'**
+  String get customPrayerTimesTitle;
+
+  /// Settings tile subtitle for custom prayer times
+  ///
+  /// In en, this message translates to:
+  /// **'Import CSV or download template'**
+  String get customPrayerTimesSubtitle;
+
+  /// Button to download the 366-day CSV template
+  ///
+  /// In en, this message translates to:
+  /// **'Download CSV Template'**
+  String get downloadTemplateButton;
+
+  /// Helper text explaining the CSV template workflow
+  ///
+  /// In en, this message translates to:
+  /// **'Save a 366-day CSV file (Date,Fajr,Shuruq,Duhr,Asr,Maghrib,Isha), edit it for your location, then import it below.'**
+  String get downloadTemplateDesc;
+
+  /// Snackbar when CSV template is saved
+  ///
+  /// In en, this message translates to:
+  /// **'Template saved successfully'**
+  String get templateSavedSuccess;
+
+  /// Button to pick and import a CSV file
+  ///
+  /// In en, this message translates to:
+  /// **'Import CSV File'**
+  String get importCsvButton;
+
+  /// Section header for saved custom places
+  ///
+  /// In en, this message translates to:
+  /// **'Imported Places'**
+  String get savedPlacesSection;
+
+  /// Empty state text when no custom places are saved
+  ///
+  /// In en, this message translates to:
+  /// **'No custom places imported yet.'**
+  String get noCustomPlacesYet;
+
+  /// Text field label for custom place name
+  ///
+  /// In en, this message translates to:
+  /// **'Place Name'**
+  String get placeNameLabel;
+
+  /// Validation error when place name is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a place name'**
+  String get placeNameRequired;
+
+  /// Section title for choosing whether imported CSV already includes DST
+  ///
+  /// In en, this message translates to:
+  /// **'Daylight Saving Time (DST) in CSV'**
+  String get csvDstModeTitle;
+
+  /// Option when imported CSV already accounts for summer/winter time
+  ///
+  /// In en, this message translates to:
+  /// **'Includes DST (use times as-is)'**
+  String get csvDstIncludesDst;
+
+  /// Option when imported CSV is in standard/winter time only
+  ///
+  /// In en, this message translates to:
+  /// **'All in Winter Time (apply app DST)'**
+  String get csvDstWinterOnly;
+
+  /// Short chip label for includesDst=true
+  ///
+  /// In en, this message translates to:
+  /// **'Includes DST'**
+  String get csvDstIncludesDstShort;
+
+  /// Short chip label for includesDst=false
+  ///
+  /// In en, this message translates to:
+  /// **'Winter Time (+app DST)'**
+  String get csvDstWinterOnlyShort;
+
+  /// Alert banner title when imported CSV has fewer than 366 populated dates
+  ///
+  /// In en, this message translates to:
+  /// **'Missing Dates Detected'**
+  String get missingDatesAlertTitle;
+
+  /// Alert banner body explaining partial CSV import
+  ///
+  /// In en, this message translates to:
+  /// **'{missing} of 366 dates have no prayer times ({populated} loaded). Missing dates will remain empty with no prayer times or notifications.'**
+  String missingDatesAlertBody(int missing, int populated);
+
+  /// Badge on a saved custom place with empty dates
+  ///
+  /// In en, this message translates to:
+  /// **'{count} missing days'**
+  String missingDaysBadge(int count);
+
+  /// Header for sample day preview in import confirmation sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Preview ({date})'**
+  String previewSampleDate(String date);
+
+  /// Button to save and activate imported custom place
+  ///
+  /// In en, this message translates to:
+  /// **'Save & Activate'**
+  String get saveAndActivateButton;
+
+  /// Button to save edits to a custom place
+  ///
+  /// In en, this message translates to:
+  /// **'Save Changes'**
+  String get saveChangesButton;
+
+  /// Modal title for editing a custom place
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Place'**
+  String get editPlaceTitle;
+
+  /// Dialog title for confirming deletion of a custom place
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Place'**
+  String get deletePlaceTitle;
+
+  /// Confirmation message for deleting a custom place
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"? If active, the app will switch back to Al-Quds.'**
+  String deletePlaceConfirm(String name);
+
+  /// Snackbar when a custom place is activated
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" is now active'**
+  String placeActivatedSuccess(String name);
+
+  /// Error dialog title when CSV parsing fails
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid CSV File'**
+  String get csvImportErrorTitle;
+
+  /// CSV error when file exceeds 2 MB
+  ///
+  /// In en, this message translates to:
+  /// **'File is too large (max 2 MB).'**
+  String get csvErrorFileTooLarge;
+
+  /// CSV error when file cannot be decoded as UTF-8
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read file as UTF-8 text.'**
+  String get csvErrorUnreadable;
+
+  /// CSV error for empty file
+  ///
+  /// In en, this message translates to:
+  /// **'The selected CSV file is empty.'**
+  String get csvErrorEmpty;
+
+  /// CSV error when required headers are missing
+  ///
+  /// In en, this message translates to:
+  /// **'Missing required columns: {columns}'**
+  String csvErrorMissingColumns(String columns);
+
+  /// CSV error for invalid date cell
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}: Invalid date \"{value}\". Expected MM.DD (e.g. 01.15).'**
+  String csvErrorInvalidDate(int row, String value);
+
+  /// CSV error for duplicate date
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}: Duplicate date \"{value}\".'**
+  String csvErrorDuplicateDate(int row, String value);
+
+  /// CSV error when a row has some empty and some filled prayer cells
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row} ({date}): Either fill all 6 prayer times or leave all 6 empty.'**
+  String csvErrorIncompleteRow(int row, String date);
+
+  /// CSV error for invalid time format
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}: Invalid time \"{value}\". Expected HH:MM (24-hour format).'**
+  String csvErrorInvalidTime(int row, String value);
+
+  /// CSV error when prayer times are not strictly increasing
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row} ({date}): Prayer times must be in chronological 24-hour order (Fajr < Shuruq < Duhr < Asr < Maghrib < Isha).'**
+  String csvErrorInvalidOrder(int row, String date);
+
+  /// CSV error when file has headers but 0 populated rows
+  ///
+  /// In en, this message translates to:
+  /// **'No valid prayer time rows were found in the file.'**
+  String get csvErrorNoValidRows;
 }
 
 class _AppLocalizationsDelegate

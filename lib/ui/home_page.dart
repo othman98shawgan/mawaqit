@@ -16,7 +16,6 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:alfajr/l10n/app_localizations.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
-import '../data/prayer_times.dart';
 import '../main.dart';
 import '../models/prayer.dart';
 import '../models/prayers.dart';
@@ -25,6 +24,7 @@ import '../services/desktop_service.dart';
 import '../services/nav_style_service.dart';
 import '../services/notifications_service.dart';
 import '../services/prayer_alarm_service.dart';
+import '../services/prayer_data_service.dart';
 import 'alarm_ringing_page.dart';
 import '../services/prayer_methods.dart';
 import '../services/reminder_service.dart';
@@ -115,6 +115,7 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
   }
 
   void updatePrayers() {
+    readJson();
     if (!isAndroid && !isWindows && !isIOS) {
       return;
     }
@@ -186,15 +187,21 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
       final alarmSettingsMap = await PrayerAlarmService.loadAllAlarmSettings();
       if (!mounted) return;
 
+      final localeNotifier = Provider.of<LocaleNotifier>(context, listen: false);
+      final prayerData = Provider.of<PrayerDataNotifier>(context, listen: false);
+      prayerData.syncActiveCity(localeNotifier.city);
+      final currentPrayerList = prayerData.getPrayerListForCity(localeNotifier.city);
+      final applyDst = prayerData.shouldApplyDstForCity(localeNotifier.city);
+
       if (isAndroid) {
         final dstNotifier = Provider.of<DaylightSavingNotifier>(context, listen: false);
-        final diff = Provider.of<LocaleNotifier>(context, listen: false).timeDiff;
+        final diff = localeNotifier.timeDiff;
         final titles = getLocalizedPrayerAlarmTitles(context);
         final offsets = alarmSettingsMap.map((k, v) => MapEntry(k, v.offsetMinutes));
         final localizedBodies = getLocalizedPrayerAlarmMessages(context, offsets);
         await PrayerAlarmService.scheduleUpcomingAlarms(
-          prayerList: _prayerList,
-          summerTime: dstNotifier.getSummerTime(),
+          prayerList: currentPrayerList,
+          summerTime: applyDst ? dstNotifier.getSummerTime() : false,
           timeDiff: diff,
           localizedTitles: titles,
           localizedBodies: localizedBodies,
@@ -220,18 +227,21 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
       }
       List<Prayer> prayersToSchedule = [];
       final dstNotifier = Provider.of<DaylightSavingNotifier>(context, listen: false);
-      summerTime = dstNotifier.getSummerTime();
-      timeDiff = Provider.of<LocaleNotifier>(context, listen: false).timeDiff;
+      summerTime = applyDst ? dstNotifier.getSummerTime() : false;
+      timeDiff = localeNotifier.timeDiff;
 
       final int maxDays = (isIOS && anyReminderEnabled) ? 4 : 6;
-      prayersToSchedule.addAll(getTodayPrayers(prayersToday, summerTime, timeDiff));
+      final todayPrayers = currentPrayerList.isNotEmpty && dayInYear < currentPrayerList.length
+          ? PrayersModel.fromJson(Map<String, dynamic>.from(currentPrayerList[dayInYear] as Map))
+          : prayersToday;
+      prayersToSchedule.addAll(getTodayPrayers(todayPrayers, summerTime, timeDiff));
       prayersToSchedule.addAll(getNextWeekPrayers(
-        prayersToday,
-        _prayerList,
+        todayPrayers,
+        currentPrayerList,
         dayInYear,
         summerTime,
         timeDiff,
-        isAutoMode: dstNotifier.isAutoDst,
+        isAutoMode: applyDst && dstNotifier.isAutoDst,
         daysCount: maxDays,
       ));
       if (!mounted) return;
@@ -324,6 +334,7 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
   }
 
   String adjustTime(String time) {
+    if (!isValidTimeString(time)) return '--:--';
     var currTimeDiff = Provider.of<LocaleNotifier>(context, listen: false).timeDiff;
     if (!summerTime && currTimeDiff == 0) return time;
     int hour = int.parse(time.split(':')[0]);
@@ -337,12 +348,14 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
 
   void readJson() {
     dayInYear = dayOfYear(DateTime.now());
-
-    final data = _prayerList.isNotEmpty ? _prayerList : cachedPrayersList;
+    final localeNotifier = Provider.of<LocaleNotifier>(context, listen: false);
+    final prayerData = Provider.of<PrayerDataNotifier>(context, listen: false);
+    prayerData.syncActiveCity(localeNotifier.city);
+    final data = prayerData.getPrayerListForCity(localeNotifier.city);
 
     setState(() {
       _prayerList = data;
-      prayersToday = PrayersModel.fromJson(data[dayInYear]);
+      prayersToday = PrayersModel.fromJson(Map<String, dynamic>.from(data[dayInYear] as Map));
     });
   }
 
@@ -495,7 +508,17 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
           final double prayerCardHeight = height3 * 0.1 * scale;
           final double mainCardHeight = height3 * 0.3 * scale;
 
-          summerTime = daylightSaving.getSummerTime();
+          final prayerData = Provider.of<PrayerDataNotifier>(context);
+          final activeList = prayerData.getPrayerListForCity(localeProvider.city);
+          final currentDayIdx = dayOfYear(DateTime.now());
+          final currentPrayersToday = currentDayIdx < activeList.length
+              ? PrayersModel.fromJson(Map<String, dynamic>.from(activeList[currentDayIdx] as Map))
+              : prayersToday;
+          _prayerList = activeList;
+          prayersToday = currentPrayersToday;
+
+          final applyDst = prayerData.shouldApplyDstForCity(localeProvider.city);
+          summerTime = applyDst ? daylightSaving.getSummerTime() : false;
           reminderValue = reminder.getReminderTime();
           timeDiff = localeProvider.timeDiff;
           return Container(
@@ -540,6 +563,7 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
                                 summerTime: summerTime,
                                 timeDiff: timeDiff,
                                 prayerList: _prayerList,
+                                applyDst: applyDst,
                               ),
                             ],
                           ),

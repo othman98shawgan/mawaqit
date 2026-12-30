@@ -17,10 +17,12 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:material_ui/material_ui.dart' as mui;
 import 'package:provider/provider.dart';
 
+import 'services/prayer_data_service.dart';
 import 'services/reminder_service.dart';
 import 'services/desktop_service.dart';
 import 'services/nav_style_service.dart';
 import 'services/theme_service.dart';
+import 'ui/custom_places_page.dart';
 import 'ui/home_page.dart';
 import 'ui/notifications_page.dart';
 import 'ui/notification_test_page.dart';
@@ -81,6 +83,9 @@ Future<void> main() async {
   String language = isArabic ? 'ar' : 'en';
   String city = StorageManager.readDataFromPrefs('City', prefs) ?? 'alQuds';
 
+  final prayerDataNotifier = PrayerDataNotifier()..loadFromPrefs(prefs);
+  prayerDataNotifier.syncActiveCity(city);
+
   // Navigation Bar Style
   var navBarStyle = NavStyleNotifier.parseStyle(StorageManager.readDataFromPrefs('navBarStyle', prefs));
 
@@ -94,6 +99,7 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (context) => NotificationsStatusNotifier(notificationsStatus)),
         ChangeNotifierProvider(create: (context) => LocaleNotifier(Locale(language), city)),
         ChangeNotifierProvider(create: (context) => NavStyleNotifier(navBarStyle)),
+        ChangeNotifierProvider.value(value: prayerDataNotifier),
       ],
       child: const MyApp(),
     ),
@@ -180,6 +186,7 @@ class MyApp extends StatelessWidget {
                 '/notification_test': (context) => const NotificationTestPage(),
                 '/apps': (context) => const OurAppsPage(),
                 '/alarms_settings': (context) => const AlarmsSettingsPage(),
+                '/custom_places': (context) => const CustomPlacesPage(),
                 '/alarm_ringing': (context) { final prayer = ModalRoute.of(context)?.settings.arguments as String? ?? 'Fajr'; return AlarmRingingPage(prayerName: prayer); },
               },
               supportedLocales: L10n.all,

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:alfajr/data/prayer_times.dart';
 import 'package:alfajr/models/prayers.dart';
 import 'package:alfajr/services/daylight_time_service.dart';
 import 'package:alfajr/services/prayer_methods.dart';
@@ -87,6 +88,27 @@ void main() {
       expect(next.label, 'Fajr');
       // 05:00 + 1h + 5m = 06:05
       expect(next.time, DateTime(2026, 6, 15, 6, 5));
+    });
+
+    test('empty day returns empty prayer lists and skips to next/prev non-empty day', () {
+      final emptyDay = PrayersModel.emptyForDate('01.02');
+      final now = DateTime(2026, 1, 2, 12, 0);
+
+      expect(getTodayPrayers(emptyDay, false, 0), isEmpty);
+      expect(getDayPrayers(now, emptyDay, false, 0), isEmpty);
+
+      final customList = List<Map<String, dynamic>>.from(
+        cachedPrayersList.map((e) => Map<String, dynamic>.from(e as Map)),
+      );
+      customList[1] = emptyDay.toStorageJson();
+
+      final next = getNextPrayer(now, emptyDay, false, 0, customList, isAutoMode: false);
+      expect(next.label, 'Fajr');
+      expect(next.time.day, 3);
+
+      final prev = getPrevPrayer(now, emptyDay, false, 0, customList, isAutoMode: false);
+      expect(prev.label, 'Isha');
+      expect(prev.time.day, 1);
     });
   });
 }

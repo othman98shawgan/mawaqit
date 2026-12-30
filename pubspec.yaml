@@ -51,6 +51,8 @@ dependencies:
   flutter_timezone: ^5.1.1
   tray_manager: ^0.5.3
   window_manager: ^0.5.2
+  file_picker: ^11.0.3
+  path_provider: ^2.1.6
 dev_dependencies:
   flutter_test:
     sdk: flutter
