@@ -134,7 +134,7 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
           padding: EdgeInsets.fromLTRB(0, 24, 0, isFloatingNav ? MediaQuery.of(context).padding.bottom + 24 : 24),
           child: Center(
             child: Text(
-              AppLocalizations.of(context)!.appVersion('1.0.9'),
+              AppLocalizations.of(context)!.appVersion('1.1.0'),
               style: TextStyle(
                 color: Colors.grey.shade600,
                 fontSize: 14,
