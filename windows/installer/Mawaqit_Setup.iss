@@ -2,7 +2,7 @@
 ; Requires Inno Setup 6 (https://jrsoftware.org/isdl.php)
 
 #define MyAppName "Mawaqit Al-Quds"
-#define MyAppVersion "1.0.9"
+#define MyAppVersion "1.1.0"
 #define MyAppPublisher "Othman"
 #define MyAppURL "https://github.com/othman98shawgan/mawaqit"
 #define MyAppExeName "Mawaqit Al-Quds.exe"
